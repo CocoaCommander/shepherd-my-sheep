@@ -25,7 +25,7 @@ The app needs both web and mobile-web layouts for every screen, then Android and
   delete, on an "Edit milestones" page (mocked up for web and mWeb on the
   "Milestones" design canvas, page "Edit milestones"). Plan:
   `~/.claude/plans/configurable-milestones.md` (backend and web built in
-  parallel against an API contract; backend merges first).
+  parallel against an API contract; backend merges first). (#131–#141)
   - No order: milestones can be reached in any order, so every list is A
     to Z. The person page drops the fixed four-step journey and shows
     every milestone.
@@ -36,7 +36,7 @@ The app needs both web and mobile-web layouts for every screen, then Android and
     is a soft delete (`milestone.deleted_at`), restorable for an hour.
   - The list may be empty; every milestone screen must work with none
     (extends business rule 2).
-  - Until it lands, keep the four fixed milestones for the demo. (#130)
+  - Until it lands, keep the four fixed milestones for the demo.
 - [ ] **"Log contact" modal on Android and iOS.** The web one is done (#39, #42); Android and iOS need the same modal.
 - [ ] **Add person page on Android and iOS.** The web one is done (#41); Android and iOS need the same screen. The shared module's `createPerson` already takes `comment` (#43).
 - [ ] **Group people by milestone.** See everyone who has completed a
