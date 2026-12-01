@@ -25,10 +25,16 @@ const INACTIVE = { __typename: 'Status', id: 'st-inactive', name: 'inactive' }
 const LOST = { __typename: 'Status', id: 'st-lost', name: 'lost contact' }
 const STATUSES = [NEW, ACTIVE, INACTIVE, LOST]
 const MILESTONES = [
-  { __typename: 'Milestone', id: 'ms-1', name: 'baptised', description: '' },
-  { __typename: 'Milestone', id: 'ms-2', name: 'joined small group', description: '' },
-  { __typename: 'Milestone', id: 'ms-3', name: 'serving', description: '' },
-  { __typename: 'Milestone', id: 'ms-4', name: 'leading', description: '' },
+  { __typename: 'Milestone', id: 'ms-1', name: 'baptised', description: '', recordedCount: 0 },
+  {
+    __typename: 'Milestone',
+    id: 'ms-2',
+    name: 'joined small group',
+    description: '',
+    recordedCount: 0,
+  },
+  { __typename: 'Milestone', id: 'ms-3', name: 'serving', description: '', recordedCount: 0 },
+  { __typename: 'Milestone', id: 'ms-4', name: 'leading', description: '', recordedCount: 0 },
 ]
 
 type P = ReturnType<typeof person>
