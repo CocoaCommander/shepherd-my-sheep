@@ -20,7 +20,7 @@ The app needs both web and mobile-web layouts for every screen, then Android and
 - [ ] **My people gallery: sort options** (possible later): name, last contact, most overdue. The gallery itself is done (#67).
 - [ ] **Sign in / register** (mocked up for web and mWeb, pending build): same fields and rules as today's `LoginPage` (name up to 100, username up to 50, password at least 8 on register).
   - [ ] Decide on later: password reset, "stay signed in", and how a new user lands on an empty Home (business rule 1: zero people).
-- [ ] **Configurable milestones.** Let milestones be set up rather than
+- [x] **Configurable milestones.** Let milestones be set up rather than
   fixed: one shared list that any signed-in user can add to, rename and
   delete, on an "Edit milestones" page (mocked up for web and mWeb on the
   "Milestones" design canvas, page "Edit milestones"). Plan:
@@ -36,7 +36,7 @@ The app needs both web and mobile-web layouts for every screen, then Android and
     is a soft delete (`milestone.deleted_at`), restorable for an hour.
   - The list may be empty; every milestone screen must work with none
     (extends business rule 2).
-  - Until it lands, keep the four fixed milestones for the demo.
+  - Until it lands, keep the four fixed milestones for the demo. (#130)
 - [ ] **"Log contact" modal on Android and iOS.** The web one is done (#39, #42); Android and iOS need the same modal.
 - [ ] **Add person page on Android and iOS.** The web one is done (#41); Android and iOS need the same screen. The shared module's `createPerson` already takes `comment` (#43).
 - [ ] **Group people by milestone.** See everyone who has completed a
