@@ -119,25 +119,25 @@ PEOPLE = [
 ]
 
 MILESTONES = [
-    Milestone("maria", "baptised", "shepherd", 1900, "Baptised at the Easter service with her sister."),
-    Milestone("maria", "joined small group", "shepherd", 1500),
-    Milestone("maria", "serving", "coleader", 400, "Helping on the welcome team most Sundays."),
-    Milestone("david", "baptised", "shepherd", 3400),
-    Milestone("david", "serving", "shepherd", 2600, "Sound desk."),
-    Milestone("david", "leading", "coleader", 700, "Co-leading the Thursday men's group."),
-    Milestone("elena", "joined small group", "coleader", 300),
-    Milestone("james", "baptised", "shepherd", 600, "Asked to be baptised after the summer camp."),
-    Milestone("james", "joined small group", "shepherd", 900),
-    Milestone("priya", "baptised", "shepherd", 2800),
-    Milestone("priya", "joined small group", "shepherd", 2500),
-    Milestone("priya", "serving", "shepherd", 1800, "Kids' ministry."),
-    Milestone("priya", "leading", "shepherd", 60, "Started leading a new young mums' group."),
-    Milestone("kenji", "baptised", "shepherd", 1400),
-    Milestone("hannah", "baptised", "shepherd"),  # date unknown
-    Milestone("omar", "joined small group", "shepherd", 2300),
-    Milestone("rachel", "joined small group", "coleader", 500),
-    Milestone("rachel", "serving", "coleader", 120, "Joined the worship team."),
-    Milestone("sofia", "baptised", "coleader", 3000),
+    Milestone("maria", "Baptised", "shepherd", 1900, "Baptised at the Easter service with her sister."),
+    Milestone("maria", "Joined small group", "shepherd", 1500),
+    Milestone("maria", "Serving", "coleader", 400, "Helping on the welcome team most Sundays."),
+    Milestone("david", "Baptised", "shepherd", 3400),
+    Milestone("david", "Serving", "shepherd", 2600, "Sound desk."),
+    Milestone("david", "Leading", "coleader", 700, "Co-leading the Thursday men's group."),
+    Milestone("elena", "Joined small group", "coleader", 300),
+    Milestone("james", "Baptised", "shepherd", 600, "Asked to be baptised after the summer camp."),
+    Milestone("james", "Joined small group", "shepherd", 900),
+    Milestone("priya", "Baptised", "shepherd", 2800),
+    Milestone("priya", "Joined small group", "shepherd", 2500),
+    Milestone("priya", "Serving", "shepherd", 1800, "Kids' ministry."),
+    Milestone("priya", "Leading", "shepherd", 60, "Started leading a new young mums' group."),
+    Milestone("kenji", "Baptised", "shepherd", 1400),
+    Milestone("hannah", "Baptised", "shepherd"),  # date unknown
+    Milestone("omar", "Joined small group", "shepherd", 2300),
+    Milestone("rachel", "Joined small group", "coleader", 500),
+    Milestone("rachel", "Serving", "coleader", 120, "Joined the worship team."),
+    Milestone("sofia", "Baptised", "coleader", 3000),
 ]
 
 BURDENS = [

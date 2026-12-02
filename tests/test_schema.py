@@ -3,8 +3,12 @@ Tests for the PostgreSQL schema — seed data, constraints, triggers.
 Uses raw SQL for structural checks (these don't go through app logic).
 """
 
+import os
+
 import psycopg2
 import pytest
+
+V014 = os.path.join(os.path.dirname(__file__), "..", "db", "migrations", "V014__milestone_display_names.sql")
 
 # ── Helpers ──────────────────────────────────────────────────
 
@@ -14,7 +18,7 @@ def get_status_id(cur, name="active"):
     return cur.fetchone()[0]
 
 
-def get_milestone_id(cur, name="baptised"):
+def get_milestone_id(cur, name="Baptised"):
     cur.execute("SELECT id FROM milestone WHERE name = %s", (name,))
     return cur.fetchone()[0]
 
@@ -33,7 +37,7 @@ class TestSeedData:
         with db.cursor() as cur:
             cur.execute("SELECT name FROM milestone ORDER BY name")
             names = [row[0] for row in cur.fetchall()]
-        assert names == ["baptised", "joined small group", "leading", "serving"]
+        assert names == ["Baptised", "Joined small group", "Leading", "Serving"]
 
 
 # ── Milestone list constraints ───────────────────────────────
@@ -47,7 +51,7 @@ class TestMilestoneConstraints:
                    WHERE table_name = 'milestone' AND column_name = 'deleted_at'"""
             )
             assert cur.fetchone() == ("timestamp with time zone", "YES")
-            cur.execute("SELECT COUNT(*) FROM milestone WHERE name = 'baptised' AND deleted_at IS NOT NULL")
+            cur.execute("SELECT COUNT(*) FROM milestone WHERE name = 'Baptised' AND deleted_at IS NOT NULL")
             assert cur.fetchone()[0] == 0
 
     def test_partial_unique_index_on_lower_name(self, db):
@@ -82,14 +86,54 @@ class TestMilestoneConstraints:
     def test_duplicate_name_ignoring_case_rejected(self, db):
         with db.cursor() as cur:
             with pytest.raises(psycopg2.errors.UniqueViolation):
-                cur.execute("INSERT INTO milestone (name) VALUES ('Baptised')")
+                cur.execute("INSERT INTO milestone (name) VALUES ('BAPTISED')")
 
     def test_duplicate_allowed_once_the_other_is_deleted(self, db):
         with db.cursor() as cur:
-            cur.execute("UPDATE milestone SET deleted_at = now() WHERE name = 'baptised'")
-            cur.execute("INSERT INTO milestone (name) VALUES ('Baptised')")
+            cur.execute("UPDATE milestone SET deleted_at = now() WHERE name = 'Baptised'")
+            cur.execute("INSERT INTO milestone (name) VALUES ('baptised')")
             cur.execute("SELECT COUNT(*) FROM milestone WHERE lower(name) = 'baptised'")
             assert cur.fetchone()[0] == 2
+
+
+class TestMilestoneDisplayNames:
+    """V014 renames the lowercase seeds; rerun here against prepared rows."""
+
+    def rerun_v014(self, cur):
+        with open(V014) as f:
+            cur.execute(f.read())
+
+    def names(self, cur):
+        cur.execute("SELECT name, deleted_at IS NOT NULL FROM milestone ORDER BY lower(name), deleted_at NULLS FIRST")
+        return cur.fetchall()
+
+    def test_live_seed_name_is_renamed(self, db):
+        with db.cursor() as cur:
+            cur.execute("UPDATE milestone SET name = 'leading' WHERE name = 'Leading'")
+            self.rerun_v014(cur)
+            cur.execute("SELECT COUNT(*) FROM milestone WHERE name = 'Leading'")
+            assert cur.fetchone()[0] == 1
+
+    def test_name_changed_through_the_app_is_kept(self, db):
+        with db.cursor() as cur:
+            cur.execute("UPDATE milestone SET name = 'Serves on Sundays' WHERE name = 'Serving'")
+            self.rerun_v014(cur)
+            assert ("Serves on Sundays", False) in self.names(cur)
+            assert ("Serving", False) not in self.names(cur)
+
+    def test_deleted_seed_is_left_alone(self, db):
+        with db.cursor() as cur:
+            cur.execute("UPDATE milestone SET name = 'baptised', deleted_at = now() WHERE name = 'Baptised'")
+            cur.execute("INSERT INTO milestone (name) VALUES ('Baptised')")
+            self.rerun_v014(cur)
+            assert ("baptised", True) in self.names(cur)
+            assert ("Baptised", False) in self.names(cur)
+
+    def test_rerun_changes_nothing(self, db):
+        with db.cursor() as cur:
+            before = self.names(cur)
+            self.rerun_v014(cur)
+            assert self.names(cur) == before
 
 
 # ── Foreign Key Constraints ──────────────────────────────────

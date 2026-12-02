@@ -195,7 +195,7 @@ class TestSeed:
     def test_milestones_reached_out_of_order(self, seeded_db):
         """Someone has a later step of baptised → small group → serving → leading without an earlier one."""
         conn, ids = seeded_db
-        order = ["baptised", "joined small group", "serving", "leading"]
+        order = ["Baptised", "Joined small group", "Serving", "Leading"]
         with conn.cursor() as cur:
             cur.execute(
                 "SELECT mp.person_id, array_agg(m.name) FROM milestone_person mp "

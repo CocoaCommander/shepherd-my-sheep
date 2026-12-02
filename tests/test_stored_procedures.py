@@ -14,7 +14,7 @@ def get_status_id(cur, name="active"):
     return cur.fetchone()[0]
 
 
-def get_milestone_id(cur, name="baptised"):
+def get_milestone_id(cur, name="Baptised"):
     cur.execute("SELECT id FROM milestone WHERE name = %s", (name,))
     return cur.fetchone()[0]
 
@@ -493,8 +493,8 @@ class TestMilestoneList:
     def test_update_changes_name_and_description(self, db):
         with db.cursor() as cur:
             milestone_id = get_milestone_id(cur)
-            cur.execute("SELECT name, description FROM update_milestone(%s, %s, %s)", (milestone_id, "Baptised", "Wet"))
-            assert cur.fetchone() == ("Baptised", "Wet")
+            cur.execute("SELECT name, description FROM update_milestone(%s, %s, %s)", (milestone_id, "Baptism", "Wet"))
+            assert cur.fetchone() == ("Baptism", "Wet")
 
     def test_update_null_arguments_leave_fields_unchanged(self, db):
         with db.cursor() as cur:
