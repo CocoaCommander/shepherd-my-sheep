@@ -1,5 +1,100 @@
 # Work Log
 
+## 2026-12-02 — Configurable milestones
+
+One shared milestone list that any signed-in user can add to, rename and
+delete (business rule 7). Plan:
+`~/.claude/plans/configurable-milestones.md`. The API and web were first
+built in parallel as #129 and #130 against a GraphQL contract, then each
+was split into stacked PRs for review (#129 and #130 closed unmerged).
+#131-#135 merged 2026-12-01; #137-#141 and #143 merged 2026-12-02.
+
+**API (step 1)**
+
+- **#131 Milestone API contract** — `schema.graphql` only: `Milestone`
+  gains `recordedCount`, `createdAt`, `updatedAt`; `createMilestone` /
+  `updateMilestone` / `deleteMilestone` / `restoreMilestone` and their
+  inputs; `milestones` is A to Z ignoring case and may be empty.
+- **#132 Migration V013** — `milestone.deleted_at` (soft delete); live
+  names unique ignoring case (`milestone_live_name_key` on `lower(name)`);
+  trim / length CHECKs; `create_milestone`, `update_milestone` (clear
+  flag), `delete_milestone`, `restore_milestone`. A delete first purges
+  milestones deleted over an hour ago, so no scheduler is needed.
+  `record_milestone` / `remove_milestone` refuse a deleted milestone.
+- **#133 `recordedCount`, A-to-Z list, `createMilestone`** —
+  `MILESTONE_SELECT` / `rowToMilestone`, `charLength` (code points, like
+  Postgres `char_length`). CONFLICT names the existing milestone.
+  - Gotcha: `pqxx::subtransaction` left the transaction aborted after a
+    unique violation, so CONFLICT came back as INTERNAL; plain
+    `SAVEPOINT` statements (`writeMilestoneName`) fix it.
+- **#134 `updateMilestone`** — absent fields unchanged, `description:
+  null` or blank clears, `name: null` is BAD_USER_INPUT; a case-only
+  rename of its own name is allowed.
+- **#135 `deleteMilestone`, `restoreMilestone`; rule 7** — deleted
+  milestones and every person's record of them are hidden; restore
+  within the hour brings dates, notes and recorders back. Rule 7 added to
+  `CLAUDE.md`.
+  - **Security review:** no high or medium findings. Low and open:
+    non-ASCII whitespace (NBSP) isn't trimmed, so two names that look the
+    same can coexist. By design (decision 4): any user can wipe the
+    milestone history by deleting the list and waiting an hour.
+
+**Web (step 2)**
+
+- **#137 `Dialog` `alert` prop** — `role="alertdialog"`, described by
+  its body.
+- **#138 Edit milestones page** — `/milestones/edit`: A-to-Z list with
+  "Recorded for N people", inline edit, add form with client checks
+  (`milestoneRules.ts`), delete confirmation then an Undo toast.
+  `MilestoneFields` fragment and the four mutations.
+- **#139 Person page lists every milestone A to Z** — names as stored,
+  Edit milestones link, "No milestones set up yet." when empty.
+- **#140 Review page uses the shared list** — replaces its own fixed
+  `MILESTONE_ORDER`.
+- **#141 Milestone bars use the API's list** — `Milestones` takes
+  required `steps`; `milestoneSteps` threaded through the board, gallery
+  and cards; the fixed four (`MILESTONES`, `milestoneLabel`) are gone.
+  Ticked the todo item.
+
+**DB (step 3)**
+
+- **#143 Seed milestones in display case** — V014 renames the four V001
+  seeds (`baptised` → `Baptised`, …) only where still exactly as seeded
+  and live; rerunnable. Python seed data and tests use the new names;
+  web test fixtures stay lowercase (mocks).
+
+**State at end of day:** `main` at `d739e6f` (#143 merged). Test counts
+from the PRs, not rerun here: pytest 516 (#143), web 902 (#141). Needs
+`make reset` (or applying V013 / V014 in place) on any existing DB.
+Not covered: the Edit page's delete dialog NOT_FOUND path. Follow-ups are
+in [todo.md](todo.md): the KMP shared module's milestone fields and
+mutations, and "Group people by milestone" (the canvas's Milestones
+view; see the plan's "Later: Milestones view").
+
+### Moved from the todo list
+
+Completed items as they stood in `todo.md` on 2026-12-02, by section.
+
+#### Screens (web + mWeb/mobile)
+
+- **Configurable milestones.** Let milestones be set up rather than
+  fixed: one shared list that any signed-in user can add to, rename and
+  delete, on an "Edit milestones" page (mocked up for web and mWeb on the
+  "Milestones" design canvas, page "Edit milestones"). Plan:
+  `~/.claude/plans/configurable-milestones.md` (backend and web built in
+  parallel against an API contract; backend merges first). (#131–#141)
+  - No order: milestones can be reached in any order, so every list is A
+    to Z. The person page drops the fixed four-step journey and shows
+    every milestone.
+  - Names are trimmed, up to 100 characters, unique ignoring case.
+    Descriptions are optional.
+  - Delete warns how many people have it recorded ("Their dates and notes
+    for this milestone will be deleted too") and offers Undo. In the DB it
+    is a soft delete (`milestone.deleted_at`), restorable for an hour.
+  - The list may be empty; every milestone screen must work with none
+    (extends business rule 2).
+  - Until it lands, keep the four fixed milestones for the demo.
+
 ## 2026-11-16 — `assignPerson` probe accepted
 
 - **#125 assignPerson probe** (draft, base `main`) — accepted risk, no
