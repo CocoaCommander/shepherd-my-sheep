@@ -20,12 +20,12 @@ The app needs both web and mobile-web layouts for every screen, then Android and
 - [ ] **My people gallery: sort options** (possible later): name, last contact, most overdue. The gallery itself is done (#67).
 - [ ] **Sign in / register** (mocked up for web and mWeb, pending build): same fields and rules as today's `LoginPage` (name up to 100, username up to 50, password at least 8 on register).
   - [ ] Decide on later: password reset, "stay signed in", and how a new user lands on an empty Home (business rule 1: zero people).
-- [ ] **Configurable milestones.** Let milestones be set up rather than
+- [x] **Configurable milestones.** Let milestones be set up rather than
   fixed: one shared list that any signed-in user can add to, rename and
   delete, on an "Edit milestones" page (mocked up for web and mWeb on the
   "Milestones" design canvas, page "Edit milestones"). Plan:
   `~/.claude/plans/configurable-milestones.md` (backend and web built in
-  parallel against an API contract; backend merges first).
+  parallel against an API contract; backend merges first). (#131–#141)
   - No order: milestones can be reached in any order, so every list is A
     to Z. The person page drops the fixed four-step journey and shows
     every milestone.
