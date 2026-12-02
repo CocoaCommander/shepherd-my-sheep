@@ -715,7 +715,7 @@ class TestPersonActivity:
         token, user_id, _ = make_user()
         person_id = create_person(token, status_id)
         with db_connection.cursor() as cur:
-            cur.execute("SELECT id FROM milestone WHERE name = 'baptised'")
+            cur.execute("SELECT id FROM milestone WHERE name = 'Baptised'")
             milestone_id = str(cur.fetchone()[0])
 
         recorded = gql(
@@ -726,7 +726,7 @@ class TestPersonActivity:
             token,
         )["recordMilestone"]
         assert pick(recorded, {"milestone": {"name": 0}, "recordedBy": {"id": 0}, "dateAchieved": 0}) == {
-            "milestone": {"name": "baptised"},
+            "milestone": {"name": "Baptised"},
             "recordedBy": {"id": user_id},
             "dateAchieved": "2026-04-05",
         }
@@ -762,7 +762,7 @@ class TestErrorCodes:
         token, _, _ = make_user()
         person_id = create_person(token, status_id)
         with db_connection.cursor() as cur:
-            cur.execute("SELECT id FROM milestone WHERE name = 'baptised'")
+            cur.execute("SELECT id FROM milestone WHERE name = 'Baptised'")
             milestone_id = str(cur.fetchone()[0])
         record = """mutation R($input: RecordMilestoneInput!) {
                       recordMilestone(input: $input) { dateAchieved }
@@ -858,7 +858,7 @@ class TestErrorCodes:
         token, _, _ = make_user()
         person_id = create_person(token, status_id)
         with db_connection.cursor() as cur:
-            cur.execute("SELECT id FROM milestone WHERE name = 'baptised'")
+            cur.execute("SELECT id FROM milestone WHERE name = 'Baptised'")
             milestone_id = str(cur.fetchone()[0])
         error = gql_error_full(
             "mutation R($personId: UUID!, $milestoneId: UUID!) { removeMilestone(personId: $personId, milestoneId: $milestoneId) }",
@@ -2192,7 +2192,7 @@ class TestPersonSummaries:
     def test_milestones_and_burden_count(self, make_user, status_id, milestone_ids):
         token, _, _ = make_user()
         person_id = create_person(token, status_id)
-        for name in ("baptised", "serving"):
+        for name in ("Baptised", "Serving"):
             gql(RECORD_MILESTONE, {"input": {"personId": person_id, "milestoneId": milestone_ids[name]}}, token)
         burden_ids = [
             gql(CREATE_BURDEN, {"input": {"personId": person_id, "content": text}}, token)["createPrayerBurden"]["id"]
@@ -2202,7 +2202,7 @@ class TestPersonSummaries:
 
         [person] = gql(MY_PEOPLE_SUMMARY, token=token)["myPeople"]
         # Out of order: serving without joining a small group.
-        assert sorted(person["recordedMilestoneIds"]) == sorted([milestone_ids["baptised"], milestone_ids["serving"]])
+        assert sorted(person["recordedMilestoneIds"]) == sorted([milestone_ids["Baptised"], milestone_ids["Serving"]])
         assert person["activeBurdenCount"] == 2  # released burdens don't count
 
     def test_latest_comment_is_newest_of_any_kind(self, make_user, status_id):
@@ -2905,8 +2905,8 @@ def error_code(query, variables, token):
 class TestMilestoneList:
     def test_list_returns_seeds_with_timestamps(self, ms):
         by_name = {m["name"]: m for m in gql(MILESTONES, token=ms.token)["milestones"]}
-        assert {"baptised", "joined small group", "serving", "leading"} <= set(by_name)
-        assert by_name["baptised"]["createdAt"] and by_name["baptised"]["updatedAt"]
+        assert {"Baptised", "Joined small group", "Serving", "Leading"} <= set(by_name)
+        assert by_name["Baptised"]["createdAt"] and by_name["Baptised"]["updatedAt"]
 
     def test_list_for_a_user_with_no_people(self, ms):
         assert gql(MY_PEOPLE, token=ms.token)["myPeople"] == []
@@ -2979,12 +2979,12 @@ class TestMilestoneList:
         assert len(ms.create("Long", "é" * 1000)["description"]) == 1000
 
     def test_duplicate_name_ignoring_case_is_conflict_with_existing_casing(self, ms):
-        error = gql_error_full(CREATE_MILESTONE, {"input": {"name": "BAPTISED"}}, ms.token)
+        error = gql_error_full(CREATE_MILESTONE, {"input": {"name": "baptised"}}, ms.token)
         assert error["extensions"]["code"] == "CONFLICT"
-        assert error["message"] == f"A milestone called {LDQUO}baptised{RDQUO} already exists."
+        assert error["message"] == f"A milestone called {LDQUO}Baptised{RDQUO} already exists."
 
     def test_duplicate_name_is_compared_after_trimming(self, ms):
-        assert error_code(CREATE_MILESTONE, {"input": {"name": "  serving "}}, ms.token) == "CONFLICT"
+        assert error_code(CREATE_MILESTONE, {"input": {"name": "  Serving "}}, ms.token) == "CONFLICT"
 
     # ── update ──
 
@@ -3041,9 +3041,9 @@ class TestMilestoneList:
 
     def test_update_to_another_milestones_name_is_conflict(self, ms):
         milestone = ms.create("Mine")
-        error = gql_error_full(UPDATE_MILESTONE, {"id": milestone["id"], "input": {"name": "SERVING"}}, ms.token)
+        error = gql_error_full(UPDATE_MILESTONE, {"id": milestone["id"], "input": {"name": "serving"}}, ms.token)
         assert error["extensions"]["code"] == "CONFLICT"
-        assert error["message"] == f"A milestone called {LDQUO}serving{RDQUO} already exists."
+        assert error["message"] == f"A milestone called {LDQUO}Serving{RDQUO} already exists."
 
     def test_rename_to_own_name_in_different_case_is_allowed(self, ms):
         milestone = ms.create("baptised thing")
